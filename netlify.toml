@@ -1,0 +1,15 @@
+# Netlify configuration for Sistemia Demo (Angular 21)
+# Angular CLI v17+ outputs to dist/<project>/browser/ when using the application builder.
+
+[build]
+  command = "npm run build"
+  publish = "dist/demo-sistemia/browser"
+
+[build.environment]
+  NODE_VERSION = "22"
+
+# SPA fallback: cualquier ruta no-encontrada cae en index.html para que Angular Router la maneje.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

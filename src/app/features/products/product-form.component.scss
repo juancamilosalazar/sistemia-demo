@@ -1,0 +1,32 @@
+.emoji-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  padding: 0.5rem;
+  background: var(--color-gray-light);
+  border-radius: var(--radius-md);
+}
+
+.emoji-pick {
+  width: 38px; height: 38px;
+  border: 2px solid transparent;
+  background: var(--color-white);
+  border-radius: var(--radius-sm);
+  font-size: 1.25rem;
+  cursor: pointer;
+  transition: all var(--t-fast);
+
+  &:hover { border-color: var(--color-primary); }
+  &.active { border-color: var(--color-primary-dark); background: var(--color-primary-soft); transform: scale(1.05); }
+}
+
+.check-label {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  font-weight: 500;
+  color: var(--color-dark-soft);
+
+  input { width: 18px; height: 18px; cursor: pointer; }
+}

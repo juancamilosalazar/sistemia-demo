@@ -1,0 +1,99 @@
+<div class="login">
+  <aside class="login-side">
+    <div class="brand">
+      <div class="logo-mark">S</div>
+      <div>
+        <div class="brand-name">Sistemia</div>
+        <div class="brand-tag">Soluciones que sistematizan tu negocio</div>
+      </div>
+    </div>
+
+    <div class="hero">
+      <h1>Demo del sistema de inventario y facturación electrónica DIAN</h1>
+      <p>
+        Esta es una <strong>demostración interactiva</strong> que simula cómo funcionaría tu negocio
+        sistematizado: inventario en tiempo real, ventas con punto de venta, facturación electrónica
+        ante la DIAN y control de roles.
+      </p>
+
+      <ul class="features">
+        <li><span>📦</span> Gestión de inventario con alertas de stock</li>
+        <li><span>🧾</span> Facturación electrónica conectada a la DIAN</li>
+        <li><span>👥</span> Roles diferenciados (admin, empleado, cliente)</li>
+        <li><span>📊</span> Reportes y métricas en tiempo real</li>
+      </ul>
+
+      <div class="company-card">
+        <div class="company-logo">{{ company.logo }}</div>
+        <div>
+          <strong>{{ company.name }}</strong>
+          <div class="muted">{{ company.legalName }}</div>
+          <div class="muted">NIT {{ company.nit }} · {{ company.city }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footer-note">
+      🔒 Esta es una demo. Todos los datos están almacenados localmente en tu navegador y son simulados.
+    </div>
+  </aside>
+
+  <main class="login-main">
+    <div class="login-card fade-in">
+      <h2>Iniciar sesión en la demo</h2>
+      <p class="muted">Selecciona un rol y luego un usuario para explorar la plataforma</p>
+
+      <div class="step">
+        <div class="step-label">1. Selecciona tu rol</div>
+        <div class="role-grid">
+          @for (r of roles; track r) {
+            <button class="role-card"
+                    [class.selected]="selectedRole() === r"
+                    (click)="selectRole(r)"
+                    type="button">
+              <div class="role-emoji">{{ roleIcon(r) }}</div>
+              <div class="role-name">{{ roleLabels[r] }}</div>
+              <div class="role-desc">{{ roleDescriptions[r] }}</div>
+            </button>
+          }
+        </div>
+      </div>
+
+      @if (selectedRole()) {
+        <div class="step fade-in">
+          <div class="step-label">2. Selecciona el usuario</div>
+          <div class="user-list">
+            @for (u of filteredUsers(); track u.id) {
+              <button class="user-row"
+                      [class.selected]="selectedUserId() === u.id"
+                      (click)="selectUser(u.id)"
+                      type="button">
+                <div class="avatar" [style.background]="u.avatarColor">
+                  {{ u.name[0] }}
+                </div>
+                <div class="user-info">
+                  <strong>{{ u.name }}</strong>
+                  <span class="muted">{{ u.email }}</span>
+                </div>
+                @if (selectedUserId() === u.id) {
+                  <div class="check">✓</div>
+                }
+              </button>
+            }
+          </div>
+        </div>
+      }
+
+      <button class="btn btn-primary btn-lg btn-block mt-2"
+              [disabled]="!selectedUserId() || loading()"
+              (click)="login()">
+        @if (loading()) { <span class="spinner"></span> Ingresando... }
+        @else { Ingresar a la demo → }
+      </button>
+
+      <button class="btn btn-outline btn-block btn-sm mt-2" (click)="resetData()" type="button">
+        ↻ Restaurar datos de la demo
+      </button>
+    </div>
+  </main>
+</div>

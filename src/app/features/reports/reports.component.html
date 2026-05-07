@@ -1,0 +1,181 @@
+<div class="page fade-in">
+  <div class="page-header">
+    <div class="title-block">
+      <h1>📈 Reportes</h1>
+      <p>Información clave del negocio en un vistazo</p>
+    </div>
+    <div class="period-switch">
+      @for (p of periods; track p.value) {
+        <button class="period-pill"
+                [class.active]="period() === p.value"
+                (click)="period.set(p.value)">
+          {{ p.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <!-- ===== Big numbers ===== -->
+  <div class="big-numbers">
+    <div class="big-num primary">
+      <span class="label">Ingresos del periodo</span>
+      <span class="value">{{ totalIngresos() | cop }}</span>
+      <span class="sub">{{ filteredSales().length }} ventas registradas</span>
+    </div>
+    <div class="big-num">
+      <span class="label">Ticket promedio</span>
+      <span class="value">{{ ticketPromedio() | cop }}</span>
+      <span class="sub">por venta</span>
+    </div>
+    <div class="big-num">
+      <span class="label">Margen bruto</span>
+      <span class="value">{{ margenBruto() | cop }}</span>
+      <span class="sub">{{ margenPct() | number:'1.0-1' }}% del subtotal</span>
+    </div>
+    <div class="big-num">
+      <span class="label">Unidades vendidas</span>
+      <span class="value">{{ totalUnidadesVendidas() | number }}</span>
+      <span class="sub">en {{ period() }} días</span>
+    </div>
+  </div>
+
+  <!-- ===== Tendencia principal ===== -->
+  <div class="card mt-3">
+    <div class="card-header">
+      <div>
+        <h3>📊 Tendencia de ingresos</h3>
+        <span class="muted small">Evolución diaria de las ventas</span>
+      </div>
+      @if (bestDay(); as best) {
+        <div class="best-day">
+          <span class="muted small">Mejor día</span>
+          <strong>{{ best.label }}</strong>
+          <span class="badge badge-success">{{ best.value | cop }}</span>
+        </div>
+      }
+    </div>
+    <app-area-chart [data]="salesTrend()" [formatY]="formatCopShort"></app-area-chart>
+  </div>
+
+  <!-- ===== Donuts ===== -->
+  <div class="grid grid-2 mt-3">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>🛍️ Ingresos por categoría</h3>
+          <span class="muted small">Dónde se concentran las ventas</span>
+        </div>
+      </div>
+      <app-donut-chart
+        [slices]="byCategory()"
+        centerLabel="Total"
+        [formatValue]="formatCop"
+        [formatCenter]="formatCopShort">
+      </app-donut-chart>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>💳 Métodos de pago</h3>
+          <span class="muted small">Cómo nos están pagando</span>
+        </div>
+      </div>
+      <app-donut-chart
+        [slices]="byPayment()"
+        centerLabel="Cobrado"
+        [formatValue]="formatCop"
+        [formatCenter]="formatCopShort">
+      </app-donut-chart>
+    </div>
+  </div>
+
+  <!-- ===== Bars: top productos / vendedores ===== -->
+  <div class="grid grid-2 mt-3">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>🏆 Top productos</h3>
+          <span class="muted small">Mayor ingreso del periodo</span>
+        </div>
+      </div>
+      <app-horizontal-bar [bars]="topProductos()" [showRank]="true" [formatValue]="formatCop"></app-horizontal-bar>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>🥇 Top vendedores</h3>
+          <span class="muted small">Quién está cerrando más ventas</span>
+        </div>
+      </div>
+      <app-horizontal-bar [bars]="topVendedores()" [showRank]="true" [formatValue]="formatCop" defaultColor="#2EAE7E"></app-horizontal-bar>
+    </div>
+  </div>
+
+  <!-- ===== DIAN + Heatmap ===== -->
+  <div class="grid grid-2 mt-3">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>🏛️ Estado facturación DIAN</h3>
+          <span class="muted small">Tasa de aceptación: <strong style="color: var(--color-success)">{{ dianAcceptanceRate() | number:'1.0-1' }}%</strong></span>
+        </div>
+      </div>
+      <app-donut-chart
+        [slices]="dianDistribution()"
+        centerLabel="Facturas"
+        [formatValue]="formatNumber"
+        [formatCenter]="formatNumber">
+      </app-donut-chart>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>🕐 Cuándo venden más</h3>
+          <span class="muted small">Hora del día × día de la semana</span>
+        </div>
+      </div>
+      <app-heatmap [values]="heatmap()"></app-heatmap>
+    </div>
+  </div>
+
+  <!-- ===== Top clientes + Inventario ===== -->
+  <div class="grid grid-2 mt-3">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>👥 Mejores clientes</h3>
+          <span class="muted small">Mayor gasto en el periodo</span>
+        </div>
+      </div>
+      <app-horizontal-bar [bars]="topClientes()" [showRank]="true" [formatValue]="formatCop" defaultColor="#7A6FB0"></app-horizontal-bar>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <h3>📦 Estado del inventario</h3>
+          <span class="muted small">Salud actual del stock</span>
+        </div>
+      </div>
+      <div class="inventory-status">
+        <div class="inv-stat">
+          <div class="inv-num">{{ valorInventario() | cop }}</div>
+          <div class="inv-label">Valor total</div>
+        </div>
+        <div class="inv-stat warn">
+          <div class="inv-num">{{ productosCriticos() }}</div>
+          <div class="inv-label">En stock crítico</div>
+        </div>
+        <div class="inv-stat danger">
+          <div class="inv-num">{{ productosAgotados() }}</div>
+          <div class="inv-label">Agotados</div>
+        </div>
+      </div>
+      <h4 class="mt-2">Stock por categoría</h4>
+      <app-horizontal-bar [bars]="stockByCategory()" [formatValue]="formatNumber" defaultColor="#96BBCE"></app-horizontal-bar>
+    </div>
+  </div>
+</div>

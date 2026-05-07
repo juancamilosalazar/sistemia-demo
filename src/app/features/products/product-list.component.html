@@ -1,0 +1,150 @@
+<div class="page fade-in">
+  <div class="page-header">
+    <div class="title-block">
+      <h1>📦 Inventario</h1>
+      <p>Gestiona tu catálogo de productos, precios y niveles de stock.</p>
+    </div>
+    <div class="actions">
+      <button class="btn btn-primary" (click)="openCreate()">＋ Nuevo producto</button>
+    </div>
+  </div>
+
+  <div class="grid grid-4 mb-3">
+    <div class="stat-card">
+      <div class="stat-icon">📦</div>
+      <div class="stat-body"><div class="label">Total productos</div><div class="value">{{ products.products().length }}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background: var(--color-success-soft); color: var(--color-success)">✓</div>
+      <div class="stat-body"><div class="label">Activos</div><div class="value">{{ products.activeProducts().length }}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background: var(--color-warning-soft); color: var(--color-warning)">⚠️</div>
+      <div class="stat-body"><div class="label">Stock bajo</div><div class="value">{{ products.lowStock().length }}</div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-icon" style="background: var(--color-danger-soft); color: var(--color-danger)">✕</div>
+      <div class="stat-body"><div class="label">Agotados</div><div class="value">{{ products.outOfStock().length }}</div></div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="filters">
+      <div class="filter-search">
+        <input class="input" type="search" placeholder="🔍 Buscar por nombre o SKU..." [ngModel]="search()" (ngModelChange)="search.set($event)" />
+      </div>
+      <div class="filter-pills">
+        @for (cat of categories; track cat) {
+          <button class="pill"
+                  [class.active]="selectedCategory() === cat"
+                  (click)="selectedCategory.set(cat)">
+            {{ cat === 'all' ? 'Todas' : cat }}
+          </button>
+        }
+      </div>
+      <div class="filter-pills">
+        <button class="pill" [class.active]="stockFilter() === 'all'" (click)="stockFilter.set('all')">Stock: Todo</button>
+        <button class="pill warn" [class.active]="stockFilter() === 'low'" (click)="stockFilter.set('low')">Stock bajo</button>
+        <button class="pill danger" [class.active]="stockFilter() === 'out'" (click)="stockFilter.set('out')">Agotados</button>
+      </div>
+      <div class="view-toggle">
+        <button class="btn btn-sm" [class.btn-primary]="view() === 'grid'" (click)="view.set('grid')">▦</button>
+        <button class="btn btn-sm" [class.btn-primary]="view() === 'table'" (click)="view.set('table')">≡</button>
+      </div>
+    </div>
+
+    @if (filtered().length === 0) {
+      <div class="empty">
+        <div class="icon">🔍</div>
+        <h3>No se encontraron productos</h3>
+        <p>Ajusta los filtros o crea un nuevo producto.</p>
+      </div>
+    } @else if (view() === 'grid') {
+      <div class="product-grid mt-2">
+        @for (p of filtered(); track p.id) {
+          <div class="product-card">
+            <div class="prod-img">{{ p.image }}</div>
+            <div class="prod-body">
+              <div class="prod-cat">{{ p.category }}</div>
+              <h3>{{ p.name }}</h3>
+              <p class="muted small">{{ p.description }}</p>
+              <div class="prod-meta">
+                <span class="badge" [class]="stockStatus(p).cls">{{ stockStatus(p).label }}</span>
+                <span class="muted small">SKU: {{ p.sku }}</span>
+              </div>
+              <div class="prod-foot">
+                <div>
+                  <div class="price">{{ p.price | cop }}</div>
+                  <div class="muted small">+ {{ p.iva }}% IVA</div>
+                </div>
+                <div class="text-right">
+                  <div><strong>{{ p.stock }}</strong> {{ p.unit }}</div>
+                  <div class="muted small">mín {{ p.minStock }}</div>
+                </div>
+              </div>
+              <div class="prod-actions">
+                <button class="btn btn-outline btn-sm" (click)="openEdit(p)">✎ Editar</button>
+                @if (isAdmin()) {
+                  <button class="btn btn-sm" style="background: var(--color-danger-soft); color: var(--color-danger)" (click)="askDelete(p.id)">🗑</button>
+                }
+              </div>
+            </div>
+          </div>
+        }
+      </div>
+    } @else {
+      <div class="table-wrap mt-2">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>Producto</th>
+              <th>SKU</th>
+              <th>Categoría</th>
+              <th class="text-right">Precio</th>
+              <th class="text-right">Stock</th>
+              <th>Estado</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (p of filtered(); track p.id) {
+              <tr>
+                <td>
+                  <div class="cell-product">
+                    <span class="emoji">{{ p.image }}</span>
+                    <div><strong>{{ p.name }}</strong><div class="muted small">{{ p.unit }}</div></div>
+                  </div>
+                </td>
+                <td>{{ p.sku }}</td>
+                <td>{{ p.category }}</td>
+                <td class="text-right">{{ p.price | cop }}</td>
+                <td class="text-right">{{ p.stock }} / {{ p.minStock }}</td>
+                <td><span class="badge" [class]="stockStatus(p).cls">{{ stockStatus(p).label }}</span></td>
+                <td>
+                  <div class="row-actions">
+                    <button class="btn btn-outline btn-sm" (click)="openEdit(p)">✎</button>
+                    @if (isAdmin()) {
+                      <button class="btn btn-sm" style="background: var(--color-danger-soft); color: var(--color-danger)" (click)="askDelete(p.id)">🗑</button>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+  </div>
+
+  <app-modal [open]="modalOpen()" [title]="editingProduct() ? 'Editar producto' : 'Nuevo producto'" [maxWidth]="640" (close)="closeModal()">
+    <app-product-form [product]="editingProduct()" (saved)="saved($event)" (cancel)="closeModal()"></app-product-form>
+  </app-modal>
+
+  <app-modal [open]="!!confirmDeleteId()" title="Confirmar eliminación" [maxWidth]="420" (close)="cancelDelete()">
+    <p>¿Seguro que deseas eliminar <strong>{{ productToDelete()?.name }}</strong>? Esta acción no se puede deshacer.</p>
+    <div class="flex gap-1 mt-2" style="justify-content: flex-end;">
+      <button class="btn btn-outline" (click)="cancelDelete()">Cancelar</button>
+      <button class="btn btn-danger" (click)="doDelete()">Eliminar</button>
+    </div>
+  </app-modal>
+</div>

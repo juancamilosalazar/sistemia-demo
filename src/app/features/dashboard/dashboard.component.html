@@ -1,0 +1,243 @@
+<div class="page fade-in">
+  <!-- ============= ADMIN / TRABAJADOR ============= -->
+  @if (role() === 'admin' || role() === 'trabajador') {
+    <!-- HERO: lo más importante de un solo vistazo -->
+    <div class="hero-grid">
+      <div class="hero-main">
+        <div class="hero-eyebrow">
+          <span>{{ greeting() }}, {{ user()?.name?.split(' ')?.[0] }}</span>
+          <span class="muted">·</span>
+          <span class="muted">Resumen del día</span>
+        </div>
+
+        <div class="hero-headline">
+          <div class="hero-amount">{{ todayRevenue() | cop }}</div>
+          <div class="hero-label">vendido hoy</div>
+        </div>
+
+        <div class="hero-delta" [class.up]="todayVsYesterdayPct() >= 0" [class.down]="todayVsYesterdayPct() < 0">
+          @if (todayVsYesterdayPct() >= 0) { ▲ } @else { ▼ }
+          <strong>{{ todayVsYesterdayPct() | number:'1.0-1' }}%</strong>
+          <span class="muted">vs ayer ({{ yesterdayRevenue() | cop }})</span>
+        </div>
+
+        <div class="hero-spark">
+          <div class="hero-spark-label muted">Últimos 7 días</div>
+          <div class="hero-spark-svg">
+            <app-sparkline [data]="salesSparkline()" color="rgba(255,255,255,0.95)" [height]="50"></app-sparkline>
+          </div>
+        </div>
+      </div>
+
+      <div class="hero-side">
+        <div class="hero-mini">
+          <span class="muted small">Esta semana</span>
+          <div class="mini-amount">{{ thisWeekRevenue() | cop }}</div>
+          <div class="hero-delta small" [class.up]="weekDeltaPct() >= 0" [class.down]="weekDeltaPct() < 0">
+            @if (weekDeltaPct() >= 0) { ▲ } @else { ▼ }
+            {{ weekDeltaPct() | number:'1.0-1' }}% vs semana anterior
+          </div>
+        </div>
+        <div class="hero-mini">
+          <span class="muted small">Ticket promedio</span>
+          <div class="mini-amount">{{ avgTicket() | cop }}</div>
+          <span class="muted small">{{ sales.count() }} ventas registradas</span>
+        </div>
+        <div class="hero-mini accept">
+          <span class="muted small">Aceptación DIAN</span>
+          <div class="mini-amount">{{ dianAcceptanceRate() | number:'1.0-1' }}%</div>
+          <div class="acceptance-bar">
+            <div [style.width.%]="dianAcceptanceRate()"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- KPI compactos visuales -->
+    <div class="kpi-row mt-3">
+      <div class="kpi-card">
+        <div class="kpi-info">
+          <span class="kpi-label">Productos activos</span>
+          <span class="kpi-value">{{ products.activeProducts().length }}</span>
+        </div>
+        <div class="kpi-icon" style="background: var(--color-primary-soft); color: var(--color-primary-dark)">📦</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-info">
+          <span class="kpi-label">Stock bajo</span>
+          <span class="kpi-value">{{ products.lowStock().length }}</span>
+          <span class="kpi-sub" [class.alert]="products.lowStock().length > 0">
+            @if (products.lowStock().length > 0) { Requiere atención }
+            @else { Inventario sano }
+          </span>
+        </div>
+        <div class="kpi-icon" style="background: var(--color-warning-soft); color: var(--color-warning)">⚠️</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-info">
+          <span class="kpi-label">Facturas DIAN</span>
+          <span class="kpi-value">{{ invoices.accepted().length }}</span>
+          <span class="kpi-sub">{{ dianRejected() }} rechazadas</span>
+        </div>
+        <div class="kpi-icon" style="background: var(--color-success-soft); color: var(--color-success)">🏛️</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-info">
+          <span class="kpi-label">Clientes</span>
+          <span class="kpi-value">{{ users.customers().length }}</span>
+          <span class="kpi-sub">activos</span>
+        </div>
+        <div class="kpi-icon" style="background: var(--color-info-soft); color: var(--color-info)">👥</div>
+      </div>
+    </div>
+
+    <!-- Gráfico principal: tendencia -->
+    <div class="card mt-3">
+      <div class="card-header">
+        <div>
+          <h3>📈 Tendencia de ventas</h3>
+          <span class="muted small">Ingresos diarios — últimos 14 días</span>
+        </div>
+      </div>
+      <app-area-chart [data]="salesSeries14d()" [formatY]="formatCopShort"></app-area-chart>
+    </div>
+
+    <!-- Donuts lado a lado -->
+    <div class="grid grid-2 mt-3">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>🛍️ Por categoría</h3>
+            <span class="muted small">Ingresos por línea de producto</span>
+          </div>
+        </div>
+        <app-donut-chart
+          [slices]="categoryBreakdown()"
+          centerLabel="Total"
+          [formatValue]="formatCop"
+          [formatCenter]="formatCopShort">
+        </app-donut-chart>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>💳 Métodos de pago</h3>
+            <span class="muted small">Distribución de cobros</span>
+          </div>
+        </div>
+        <app-donut-chart
+          [slices]="paymentBreakdown()"
+          centerLabel="Cobrado"
+          [formatValue]="formatCop"
+          [formatCenter]="formatCopShort">
+        </app-donut-chart>
+      </div>
+    </div>
+
+    <!-- Top productos + alertas -->
+    <div class="grid grid-2 mt-3">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>🏆 Top productos</h3>
+            <span class="muted small">Mayores ingresos del periodo</span>
+          </div>
+        </div>
+        <app-horizontal-bar [bars]="topProductsBars()" [showRank]="true" [formatValue]="formatCop"></app-horizontal-bar>
+      </div>
+
+      <div class="card stock-alert-card" [class.no-alerts]="products.lowStock().length === 0">
+        <div class="card-header">
+          <div>
+            <h3>⚠️ Alertas de inventario</h3>
+            <span class="muted small">Productos por debajo del mínimo</span>
+          </div>
+          <a routerLink="/app/productos" class="btn btn-outline btn-sm">Ir a inventario →</a>
+        </div>
+        @if (products.lowStock().length === 0) {
+          <div class="empty">
+            <div class="icon">✅</div>
+            <h3>Todo en orden</h3>
+            <p>Ningún producto está por debajo del stock mínimo.</p>
+          </div>
+        } @else {
+          <ul class="alerts">
+            @for (p of products.lowStock().slice(0, 6); track p.id) {
+              <li>
+                <span class="emoji">{{ p.image }}</span>
+                <div class="info">
+                  <strong>{{ p.name }}</strong>
+                  <div class="muted small">SKU: {{ p.sku }}</div>
+                </div>
+                <div class="stock-pill" [class.danger]="p.stock === 0">
+                  <strong>{{ p.stock }}</strong>
+                  <span>/ {{ p.minStock }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- ============= CLIENTE ============= -->
+  @if (role() === 'cliente') {
+    <div class="hero-grid client">
+      <div class="hero-main client-main">
+        <div class="hero-eyebrow"><span>{{ greeting() }}, {{ user()?.name?.split(' ')?.[0] }}</span></div>
+        <h1 class="hero-headline-text">Tu portal de compras</h1>
+        <p>Aquí encuentras tu historial, facturas electrónicas y novedades del catálogo.</p>
+        <div class="client-actions">
+          <a routerLink="/app/catalogo" class="btn btn-primary">🛒 Ver catálogo</a>
+          <a routerLink="/app/mis-compras" class="btn btn-outline">🧾 Mis facturas</a>
+        </div>
+      </div>
+      <div class="client-illust">🛍️</div>
+    </div>
+
+    <div class="kpi-row mt-3">
+      <div class="kpi-card">
+        <div class="kpi-info">
+          <span class="kpi-label">Compras totales</span>
+          <span class="kpi-value">{{ myPurchases().length }}</span>
+        </div>
+        <div class="kpi-icon" style="background: var(--color-primary-soft); color: var(--color-primary-dark)">🛒</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-info">
+          <span class="kpi-label">Total invertido</span>
+          <span class="kpi-value">{{ myTotalSpent() | cop }}</span>
+        </div>
+        <div class="kpi-icon" style="background: var(--color-success-soft); color: var(--color-success)">💰</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-info">
+          <span class="kpi-label">Facturas DIAN</span>
+          <span class="kpi-value">{{ myInvoices().length }}</span>
+        </div>
+        <div class="kpi-icon" style="background: var(--color-info-soft); color: var(--color-info)">🧾</div>
+      </div>
+    </div>
+
+    @if (myPurchases().length > 0) {
+      <div class="card mt-3">
+        <div class="card-header">
+          <div>
+            <h3>📊 Tu actividad</h3>
+            <span class="muted small">Inversión por mes</span>
+          </div>
+        </div>
+        <app-area-chart [data]="myMonthlySpent()" [formatY]="formatCopShort"></app-area-chart>
+      </div>
+    } @else {
+      <div class="card mt-3 empty">
+        <div class="icon">🛒</div>
+        <h3>Aún no has comprado</h3>
+        <p>Explora el catálogo para ver nuestros productos.</p>
+        <a routerLink="/app/catalogo" class="btn btn-primary mt-2">Ver catálogo →</a>
+      </div>
+    }
+  }
+</div>

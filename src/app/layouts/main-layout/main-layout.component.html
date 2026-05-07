@@ -1,0 +1,83 @@
+<div class="layout">
+  @if (sidebarOpen()) {
+    <div class="sidebar-backdrop" (click)="closeSidebar()"></div>
+  }
+
+  <aside class="sidebar" [class.open]="sidebarOpen()">
+    <div class="brand">
+      <div class="logo-mark">S</div>
+      <div>
+        <div class="brand-name">Sistemia</div>
+        <div class="brand-tag">Demo Inventario</div>
+      </div>
+    </div>
+
+    <div class="company-strip">
+      <div class="company-logo">{{ company.logo }}</div>
+      <div>
+        <strong>{{ company.name }}</strong>
+        <div class="muted">NIT {{ company.nit }}</div>
+      </div>
+    </div>
+
+    <nav class="nav">
+      @for (item of visibleNav(); track item.path) {
+        <a [routerLink]="item.path"
+           routerLinkActive="active"
+           (click)="closeSidebar()"
+           class="nav-item">
+          <span class="icon">{{ item.icon }}</span>
+          <span class="label">{{ item.label }}</span>
+        </a>
+      }
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="demo-banner">
+        <strong>🧪 Demo</strong>
+        <p>Datos almacenados en localStorage</p>
+        <button class="btn btn-outline btn-sm btn-block" (click)="resetDemo()">↻ Restaurar demo</button>
+      </div>
+    </div>
+  </aside>
+
+  <div class="main-area">
+    <header class="topbar">
+      <button class="hamburger" (click)="toggleSidebar()" aria-label="Menú">
+        <span></span><span></span><span></span>
+      </button>
+
+      <div class="topbar-title">
+        <strong>{{ company.name }}</strong>
+        <span class="muted">· Sistema de inventario y facturación electrónica</span>
+      </div>
+
+      <div class="topbar-actions">
+        <div class="user-chip" (click)="toggleUserMenu()" tabindex="0">
+          <div class="avatar" [style.background]="user()?.avatarColor">{{ userInitial() }}</div>
+          <div class="user-meta">
+            <strong>{{ user()?.name }}</strong>
+            <span class="muted">{{ roleLabels[role()!] }}</span>
+          </div>
+          <span class="caret">▾</span>
+
+          @if (userMenuOpen()) {
+            <div class="user-menu" (click)="$event.stopPropagation()">
+              <div class="user-menu-head">
+                <strong>{{ user()?.name }}</strong>
+                <span class="muted">{{ user()?.email }}</span>
+              </div>
+              <button class="menu-item" (click)="logout()">↪ Cerrar sesión</button>
+            </div>
+          }
+        </div>
+      </div>
+    </header>
+
+    <main class="content">
+      <router-outlet></router-outlet>
+    </main>
+  </div>
+
+  <app-toasts></app-toasts>
+</div>

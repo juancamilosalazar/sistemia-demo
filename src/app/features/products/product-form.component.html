@@ -1,0 +1,88 @@
+<form (submit)="save(); $event.preventDefault()">
+  <div class="grid grid-2">
+    <div class="form-group">
+      <label>SKU *</label>
+      <input class="input" required [ngModel]="form().sku" (ngModelChange)="set('sku', $event)" name="sku" placeholder="ROP-001" />
+    </div>
+    <div class="form-group">
+      <label>Nombre *</label>
+      <input class="input" required [ngModel]="form().name" (ngModelChange)="set('name', $event)" name="name" placeholder="Camiseta Polo" />
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Descripción</label>
+    <textarea class="textarea" [ngModel]="form().description" (ngModelChange)="set('description', $event)" name="description" rows="2"></textarea>
+  </div>
+
+  <div class="grid grid-3">
+    <div class="form-group">
+      <label>Categoría *</label>
+      <select class="select" [ngModel]="form().category" (ngModelChange)="set('category', $event)" name="category">
+        @for (c of categories; track c) { <option [value]="c">{{ c }}</option> }
+      </select>
+    </div>
+    <div class="form-group">
+      <label>Unidad</label>
+      <select class="select" [ngModel]="form().unit" (ngModelChange)="set('unit', $event)" name="unit">
+        <option value="unidad">unidad</option>
+        <option value="par">par</option>
+        <option value="caja">caja</option>
+        <option value="set">set</option>
+        <option value="kg">kg</option>
+        <option value="litro">litro</option>
+      </select>
+    </div>
+    <div class="form-group">
+      <label>IVA (%)</label>
+      <select class="select" [ngModel]="form().iva" (ngModelChange)="set('iva', +$event)" name="iva">
+        <option [value]="0">0%</option>
+        <option [value]="5">5%</option>
+        <option [value]="19">19%</option>
+      </select>
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="form-group">
+      <label>Precio venta (COP) *</label>
+      <input class="input" type="number" min="0" [ngModel]="form().price" (ngModelChange)="set('price', +$event)" name="price" />
+    </div>
+    <div class="form-group">
+      <label>Costo (COP)</label>
+      <input class="input" type="number" min="0" [ngModel]="form().cost" (ngModelChange)="set('cost', +$event)" name="cost" />
+    </div>
+  </div>
+
+  <div class="grid grid-2">
+    <div class="form-group">
+      <label>Stock actual</label>
+      <input class="input" type="number" min="0" [ngModel]="form().stock" (ngModelChange)="set('stock', +$event)" name="stock" />
+    </div>
+    <div class="form-group">
+      <label>Stock mínimo</label>
+      <input class="input" type="number" min="0" [ngModel]="form().minStock" (ngModelChange)="set('minStock', +$event)" name="minStock" />
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label>Ícono visual</label>
+    <div class="emoji-grid">
+      @for (e of emojis; track e) {
+        <button type="button" class="emoji-pick" [class.active]="form().image === e" (click)="selectEmoji(e)">{{ e }}</button>
+      }
+    </div>
+  </div>
+
+  <div class="form-group">
+    <label class="check-label">
+      <input type="checkbox" [checked]="form().active" (change)="set('active', $any($event.target).checked)" />
+      Producto activo (visible en catálogo y POS)
+    </label>
+  </div>
+
+  <div class="flex gap-1 mt-2" style="justify-content: flex-end;">
+    <button type="button" class="btn btn-outline" (click)="cancel.emit()">Cancelar</button>
+    <button type="submit" class="btn btn-primary">{{ product ? 'Guardar cambios' : 'Crear producto' }}</button>
+  </div>
+</form>
